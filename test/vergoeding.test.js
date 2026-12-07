@@ -30,6 +30,35 @@ test('maaltijd boven het maximum wordt afgetopt, ov niet', () => {
   assert.equal(berekenVergoeding({ categorie: 'ov', bedrag: 45 }).uitTeKeren, 45);
 });
 
+test('goedkeuring van ov volgt de grens van het uit te keren bedrag', () => {
+  for (const [bedrag, goedkeuring] of [[250, 'teamleider'], [250.01, 'manager']]) {
+    assert.deepEqual(berekenVergoeding({ categorie: 'ov', bedrag }), {
+      uitTeKeren: bedrag,
+      opbouw: { categorie: 'ov', ingediend: bedrag, maximum: null, afgetopt: false, goedkeuring },
+    });
+  }
+});
+
+test('goedkeuring van hotel volgt het afgetopte bedrag', () => {
+  assert.deepEqual(berekenVergoeding({ categorie: 'hotel', bedrag: 300 }), {
+    uitTeKeren: 250,
+    opbouw: { categorie: 'hotel', ingediend: 300, maximum: 250, afgetopt: true, goedkeuring: 'teamleider' },
+  });
+});
+
+test('goedkeuring volgt het afgeronde uit te keren bedrag', () => {
+  const resultaat = berekenVergoeding({ categorie: 'ov', bedrag: 250.004 });
+  assert.equal(resultaat.uitTeKeren, 250);
+  assert.equal(resultaat.opbouw.goedkeuring, 'teamleider');
+});
+
+test('kilometervergoeding bevat goedkeuring en bestaande opbouw', () => {
+  assert.deepEqual(berekenVergoeding({ categorie: 'kilometers', kilometers: 151 }), {
+    uitTeKeren: 34.5,
+    opbouw: { categorie: 'kilometers', kilometers: 151, vergoedeKilometers: 150, tarief: 0.23, goedkeuring: 'teamleider' },
+  });
+});
+
 test('onbekende categorie wordt geweigerd', () => {
   assert.throws(() => berekenVergoeding({ categorie: 'cadeau', bedrag: 20 }), VergoedingFout);
 });
