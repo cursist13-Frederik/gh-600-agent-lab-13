@@ -1,0 +1,121 @@
+name: Bugmelding
+description: Meld een fout met grenzen en succescriteria voor een Copilot-agent.
+title: "[Bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Beschrijf de bug en geef de agent voldoende context om deze veilig op te lossen.
+
+  - type: textarea
+    id: doel
+    attributes:
+      label: Doel
+      description: Wat moet er veranderen, en waarom? Eén of twee zinnen.
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Probleembeschrijving
+      description: Wat deed je, wat gebeurde er en wat verwachtte je?
+      placeholder: Beschrijf hier de bug.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Stappen om te reproduceren
+      description: Geef alle stappen die nodig zijn om de bug te reproduceren.
+      placeholder: |
+        1. Open ...
+        2. Vul ...
+        3. Klik op ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Verwachte uitkomst
+      description: Wat zou er volgens jou moeten gebeuren?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Werkelijke uitkomst
+      description: Wat gebeurde er daadwerkelijk?
+    validations:
+      required: true
+
+  - type: textarea
+    id: input
+    attributes:
+      label: Input
+      description: Geef relevante bestanden, specificaties, logregels of voorbeeldgegevens zonder gevoelige informatie.
+      placeholder: |
+        Bestanden:
+        Categorie:
+        Invoer:
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Omgeving
+      description: Noem bijvoorbeeld browser, Node.js-versie of productie/testomgeving.
+      placeholder: Chrome 131 / Node.js 22
+
+  - type: textarea
+    id: succescriteria
+    attributes:
+      label: Succescriteria
+      description: Hoe weten we dat het klaar is? Maak de criteria toetsbaar.
+      placeholder: |
+        - npm run check is groen
+        - Een nieuwe test faalt vóór de fix en slaagt erna
+    validations:
+      required: true
+
+  - type: textarea
+    id: output
+    attributes:
+      label: Output
+      description: Wat levert de agent op? Bijvoorbeeld een draft-PR met tests en uitleg.
+    validations:
+      required: true
+
+  - type: dropdown
+    id: autonomie
+    attributes:
+      label: Autonomieniveau
+      options:
+        - "Laag: alleen lezen, zoeken en een plan of rapport maken"
+        - "Middel: code en tests wijzigen, PR openen"
+        - "Hoog: ook workflows, externe tools of andere agents"
+    validations:
+      required: true
+
+  - type: textarea
+    id: buiten-scope
+    attributes:
+      label: Buiten scope
+      description: Wat mag de agent niet aanraken?
+      placeholder: Geen wijzigingen in .github/workflows/, package.json of dependencies.
+    validations:
+      required: true
+
+  - type: textarea
+    id: controle
+    attributes:
+      label: Menselijke controle
+      description: Waar keurt een mens goed? Plan, PR of deploy?
+    validations:
+      required: true
