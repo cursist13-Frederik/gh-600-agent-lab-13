@@ -19,3 +19,5 @@ export const MAXIMUM_PER_CATEGORIE = {
 export const BON_VERPLICHT_BOVEN = 50;
 
 export const GOEDKEURING_MANAGER_BOVEN = 250;
+export const GOEDKEURINGSNIVEAU_MANAGER = 'manager';
+export const GOEDKEURINGSNIVEAU_TEAMLEIDER = 'teamleider';

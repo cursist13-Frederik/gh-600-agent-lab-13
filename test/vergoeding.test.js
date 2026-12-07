@@ -1,6 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { berekenVergoeding, vergoedeKilometers, parseBedrag, VergoedingFout } from '../src/vergoeding/bereken.js';
+import { GOEDKEURINGSNIVEAU_MANAGER, GOEDKEURINGSNIVEAU_TEAMLEIDER } from '../src/vergoeding/tarieven.js';
+
+test('goedkeuringsniveaus zijn vastgelegd als constanten', () => {
+  assert.equal(GOEDKEURINGSNIVEAU_MANAGER, 'manager');
+  assert.equal(GOEDKEURINGSNIVEAU_TEAMLEIDER, 'teamleider');
+});
 
 test('maaltijd onder het maximum wordt volledig vergoed', () => {
   const { uitTeKeren } = berekenVergoeding({ categorie: 'maaltijd', bedrag: 18.5 });

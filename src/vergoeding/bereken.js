@@ -1,4 +1,4 @@
-import { CATEGORIEEN, GOEDKEURING_MANAGER_BOVEN, KM_TARIEF, MAX_KM_PER_DECLARATIE, MAXIMUM_PER_CATEGORIE } from './tarieven.js';
+import { CATEGORIEEN, GOEDKEURING_MANAGER_BOVEN, GOEDKEURINGSNIVEAU_MANAGER, GOEDKEURINGSNIVEAU_TEAMLEIDER, KM_TARIEF, MAX_KM_PER_DECLARATIE, MAXIMUM_PER_CATEGORIE } from './tarieven.js';
 
 export class VergoedingFout extends Error {
   constructor(message) {
@@ -61,7 +61,7 @@ function rondAf(bedrag) {
 }
 
 function bepaalGoedkeuring(uitTeKeren) {
-  return uitTeKeren > GOEDKEURING_MANAGER_BOVEN ? 'manager' : 'teamleider';
+  return uitTeKeren > GOEDKEURING_MANAGER_BOVEN ? GOEDKEURINGSNIVEAU_MANAGER : GOEDKEURINGSNIVEAU_TEAMLEIDER;
 }
 
 function valideer(declaratie) {
