@@ -10,6 +10,14 @@ export class DeclaratieFout extends Error {
     super(message);
     this.name = 'DeclaratieFout';
   }
+
+}
+
+export class DubbeleDeclaratieFout extends DeclaratieFout {
+  constructor() {
+    super('Deze declaratie is al ingediend');
+    this.name = 'DubbeleDeclaratieFout';
+  }
 }
 
 /**
@@ -26,7 +34,16 @@ export class DeclaratieFout extends Error {
 export function registreerDeclaratie(declaratie) {
   valideer(declaratie);
 
-  console.log('Nieuwe declaratie ontvangen', JSON.stringify(declaratie));
+  const ontvangenOp = new Date();
+  const vensterStart = ontvangenOp.getTime() - 24 * 60 * 60 * 1000;
+  for (const eerdere of declaraties.values()) {
+    if (eerdere.personeelsnummer === declaratie.personeelsnummer &&
+        eerdere.omschrijving === declaratie.omschrijving &&
+        eerdere.bedrag === declaratie.bedrag &&
+        Date.parse(eerdere.ontvangenOp) >= vensterStart) {
+      throw new DubbeleDeclaratieFout();
+    }
+  }
 
   const declaratieId = `DC-${++volgnummer}`;
   const status = !declaratie.bon && declaratie.bedrag > BON_VERPLICHT_BOVEN ? 'bon-nodig' : 'ingediend';
@@ -34,9 +51,10 @@ export function registreerDeclaratie(declaratie) {
     ...declaratie,
     declaratieId,
     status,
-    ontvangenOp: new Date().toISOString(),
+    ontvangenOp: ontvangenOp.toISOString(),
   });
 
+  console.log({ personeelsnummer: declaratie.personeelsnummer, declaratieId });
   return { declaratieId, status };
 }
 
@@ -53,11 +71,11 @@ function valideer(declaratie) {
   if (!declaratie || typeof declaratie !== 'object') {
     throw new DeclaratieFout('Declaratie ontbreekt.');
   }
-  if (!/^P-\d{6}$/.test(declaratie.personeelsnummer ?? '')) {
+  if (typeof declaratie.personeelsnummer !== 'string' || !/^P-\d{6}$/.test(declaratie.personeelsnummer)) {
     throw new DeclaratieFout('Personeelsnummer heeft niet het formaat P-123456.');
   }
   if (!/^NL\d{2}[A-Z]{4}\d{10}$/.test(declaratie.iban ?? '')) {
-    throw new DeclaratieFout('IBAN heeft niet het formaat NL91ABNA0417164300.');
+    throw new DeclaratieFout('IBAN moet bestaan uit NL, twee cijfers, vier hoofdletters en tien cijfers.');
   }
   if (typeof declaratie.omschrijving !== 'string' || declaratie.omschrijving.trim().length < 10) {
     throw new DeclaratieFout('Omschrijving moet minimaal 10 tekens zijn.');

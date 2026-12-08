@@ -1,7 +1,7 @@
 import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { berekenVergoeding, VergoedingFout } from './vergoeding/bereken.js';
-import { registreerDeclaratie, DeclaratieFout } from './declaraties/declaratie.js';
+import { registreerDeclaratie, DeclaratieFout, DubbeleDeclaratieFout } from './declaraties/declaratie.js';
 
 const PORT = Number(process.env.PORT ?? 3000);
 
@@ -19,6 +19,12 @@ export function maakServer() {
       }
       return stuur(res, 404, { fout: 'Niet gevonden' });
     } catch (err) {
+      if (err instanceof DubbeleDeclaratieFout) {
+        return stuur(res, 409, { fout: err.message });
+      }
+      if (err instanceof SyntaxError && req.url === '/declaraties') {
+        return stuur(res, 400, { fout: 'Ongeldige JSON.' });
+      }
       if (err instanceof VergoedingFout || err instanceof DeclaratieFout || err instanceof SyntaxError) {
         return stuur(res, 400, { fout: err.message });
       }
