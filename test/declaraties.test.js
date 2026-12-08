@@ -10,7 +10,41 @@ const declaratie = {
   bon: true,
 };
 
-beforeEach(() => _resetVoorTests());
+beforeEach((t) => {
+  _resetVoorTests();
+  t.mock.method(console, 'log', () => {});
+});
+
+test('registratie logt alleen personeelsnummer en declaratieId', () => {
+  const { declaratieId } = registreerDeclaratie(declaratie);
+  const calls = console.log.mock.calls;
+  assert.equal(calls.length, 1);
+  const args = calls[0].arguments;
+  assert.equal(args.length, 1);
+  const [velden] = args;
+  assert.equal(typeof velden, 'object');
+  assert.deepEqual(Object.keys(velden).sort(), ['declaratieId', 'personeelsnummer']);
+  assert.ok(velden.declaratieId === declaratieId);
+  assert.ok(velden.personeelsnummer === declaratie.personeelsnummer);
+});
+
+test('duplicaat tot en met 24 uur geweigerd zonder het venster te verlengen', (t) => {
+  t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2026, 0, 1) });
+  registreerDeclaratie(declaratie);
+  t.mock.timers.tick(24 * 60 * 60 * 1000);
+  assert.throws(() => registreerDeclaratie({ ...declaratie, bon: false, iban: 'NL00TEST0000000000' }),
+    (err) => err instanceof DeclaratieFout && err.message === 'Deze declaratie is al ingediend');
+  assert.equal(console.log.mock.calls.length, 1);
+  t.mock.timers.tick(1);
+  assert.equal(registreerDeclaratie(declaratie).declaratieId, 'DC-1002');
+});
+
+test('verschil in een van de drie sleutelvelden levert een nieuwe declaratie op', () => {
+  registreerDeclaratie(declaratie);
+  for (const verschil of [{ personeelsnummer: 'P-123457' }, { omschrijving: 'Andere zakelijke lunch' }, { bedrag: 27.51 }]) {
+    assert.doesNotThrow(() => registreerDeclaratie({ ...declaratie, ...verschil }));
+  }
+});
 
 test('declaratie met bon wordt ingediend', () => {
   const { declaratieId, status } = registreerDeclaratie(declaratie);
